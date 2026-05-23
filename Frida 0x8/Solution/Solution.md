@@ -1,3 +1,15 @@
+---
+title: Solution
+type: playbook
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
+
 ## Prerequisites
 
 - Basics of Reverse Engineering using jadx.
@@ -278,7 +290,7 @@ Similar to `Module.enumerateExports()` we have the `Module.enumerateImports()`th
 
 We see our `strcmp` function in the results. Let's get its address.
 
-```
+```javascript
 [Android Emulator 5554::com.ad2001.frida0x8 ]-> Module.enumerateImports("libfrida0x8.so")[4]['address']
 "0xf0684840"
 ```
@@ -307,7 +319,7 @@ Interceptor.attach(targetAddress, {
 
 First, let's find the address for `strcmp`. You can use any of the APIs I mentioned above. I will be using `Module.findExportByName()`.  We know the c functions like `strcmp` are in the `libc.so` library and is exported.
 
-```
+```javascript
 [Android Emulator 5554::com.ad2001.frida0x8 ]-> Module.findExportByName("libc.so", "strcmp");
 "0xf0684840"
 ```
@@ -435,3 +447,22 @@ Let's input this in our app and see.
 
 
 So this is how you can use frida to hook functions in the native space. We will using this in the next couple of challenges.
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'Solution' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
+<!--ID: SolutionCoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'Solution'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: SolutionFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: SolutionSecurityBestPractice-->
+

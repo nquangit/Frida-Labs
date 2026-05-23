@@ -1,3 +1,15 @@
+---
+title: Solution
+type: playbook
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
+
 ## Prerequisites
 
 - Basics of Reverse Engineering using jadx.
@@ -135,12 +147,12 @@ Let's start by finding the address of the `JNZ` instruction we want to patch.
 
 We can find the offset by subtracting `0x20e2a` with the base `0x00010000`. Now to get the actual actress we can use add this offset with the base address.
 
-```
+```javascript
 [Android Emulator 5554::com.ad2001.frida0xb ]-> Module.getBaseAddress("libfrida0xb.so")
 "0xc2083000"
 ```
 
-```
+```text
 [Android Emulator 5554::com.ad2001.frida0xb ]-> Module.getBaseAddress("libfrida0xb.so").add(0x20e2a - 0x00010000)
 "0xc2093e2a"
 ```
@@ -173,7 +185,7 @@ Before updating the script, think about this. How many `NOP` instructions should
 
 The size of  a `NOP` instruction in a typical `x86` architecture is 1 byte. But you look at the size of the `JNZ` instruction we are trying to replace, it is 6 bytes.  You can find the size easily using ghidra.
 
-```
+```javascript
         00020e2a 0f  85  d8       JNZ        LAB_00020f08
                  00  00  00
         00020e30 8b  5d  dc       MOV        EBX ,dword ptr [EBP  + local_28 ]
@@ -205,7 +217,7 @@ try {
 
 Let's try this script now.
 
-```
+```text
 PS C:\Users\ajind> frida -U -f com.ad2001.frida0xb
 ```
 
@@ -219,7 +231,7 @@ So what is the solution ?
 
 Here comes the `Memory.protect` function. We can use this function to modify the protection attributes of a memory region. The syntax for the `Memory.protect` function is:
 
-```
+```javascript
 Memory.protect(address, size, protection);
 ```
 
@@ -229,7 +241,7 @@ Memory.protect(address, size, protection);
 
 We can use this function to make the `.text` section writable. We won't be making the entire section writable. We only need to change the permission for a tiny region so that we can insert the `NOP` instruction without crashing the application. In our case, we can provide the address of the `JNZ` function as the first argument for the `Memory.protect()` function. For the size, we can specify `0x1000`, it is more than enough as our `NOP` instructions take only 6 bytes. For the protection, we need read, write, and execute. So we can pass `rwx`.
 
-```
+```javascript
 Memory.protect(jnz, 0x1000, "rwx");
 ```
 
@@ -259,7 +271,7 @@ try {
 
 Now let's run the script.
 
-```
+```text
 PS C:\Users\ajind> frida -U -f com.ad2001.frida0xb
 ```
 
@@ -342,3 +354,22 @@ Let's click the button and check the log.
 ![](images/27.png)
 
 As expected we got the flag.
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'Solution' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
+<!--ID: SolutionCoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'Solution'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: SolutionFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: SolutionSecurityBestPractice-->
+

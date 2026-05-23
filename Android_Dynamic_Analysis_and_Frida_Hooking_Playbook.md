@@ -3,12 +3,16 @@ title: Android Dynamic Analysis & Frida Hooking Playbook
 type: playbook
 category: Reversing and Mobile Pwn
 tags:
-  - android
-  - dynamic-analysis
-  - frida
-  - hooks
-  - ssl-pinning
-  - root-detection
+- enterprise
+- reversing
+- android
+- dynamic-analysis
+- frida
+- hooks
+- ssl-pinning
+- root-detection
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
 ---
 
 # Android Dynamic Analysis & Frida Hooking Playbook
@@ -21,7 +25,7 @@ This playbook outlines environmental setups, internal architectures, and dynamic
 
 Frida injects a QuickJS engine into the target application's process memory space. This allows running JavaScript payload scripts to hook, intercept, and rewrite native function calls and Java classes.
 
-```
+```text
 +------------------------------------+             +------------------------------------+
 |         Attacker Machine           |             |           Android Device           |
 |                                    |             |                                    |
@@ -235,6 +239,230 @@ Java.perform(function () {
 });
 ```
 
+#### Section 4: Native Memory Writing, Stalking, and DBI (QBDI)
+
+This section covers low-level memory operations, execution tracing via Stalker, and integration with the Quarkslab Dynamic Binary Instrumentation (QBDI) framework.
+
+##### A. Native Memory Patching with Writers (`X86Writer` & `Arm64Writer`)
+When patching instructions in loaded native libraries (e.g., bypassing license checks, altering control flow), memory pages are typically read-only (`r-x`). Attempting to write directly to these addresses causes access violation crashes. 
+
+> [!IMPORTANT]
+> Always modify memory page permissions via `Memory.protect(address, size, "rwx")` before using `X86Writer` or `Arm64Writer` to perform inline instruction patching.
+
+###### 1. x86 Instruction Patching Example
+```javascript
+console.log("[*] Initializing Frida x86 memory patch...");
+setTimeout(function () {
+    Java.perform(function () {
+        let baseAddr = Module.getBaseAddress("libfrida0xb.so");
+        let targetAddr = baseAddr.add(0x1234); // Offset of the target instruction
+        console.log("[*] Target instruction address: " + targetAddr);
+
+        // Edit memory page permissions to make it writable
+        Memory.protect(targetAddr, 0x1000, "rwx");
+        
+        let writer = new X86Writer(targetAddr);
+        try {
+            // Overwrite instruction with NOP sled (No Operation)
+            writer.putNop();
+            writer.putNop();
+            writer.putNop();
+            
+            // Commit changes to memory
+            writer.flush();
+            console.log("[+] Successfully patched memory with NOPs");
+        } finally {
+            // Clean up and release resource
+            writer.dispose();
+        }
+    });
+}, 1000);
+```
+
+###### 2. ARM64 Branch Instruction Patching Example
+```javascript
+console.log("[*] Initializing Frida ARM64 branch injection...");
+setTimeout(function () {
+    Java.perform(function () {
+        let baseAddr = Module.getBaseAddress("libfrida0xb.so");
+        let patchAddr = baseAddr.add(0x15248);
+        let branchTarget = baseAddr.add(0x1524c); // Address to jump to
+        console.log("[*] Patching branch at: " + patchAddr + " -> Target: " + branchTarget);
+
+        // Modify permissions
+        Memory.protect(patchAddr, 0x1000, "rwx");
+        
+        let writer = new Arm64Writer(patchAddr);
+        try {
+            // Write immediate branch instruction (B target)
+            writer.putBImm(branchTarget);
+            writer.flush();
+            console.log("[+] Successfully injected branch instruction");
+        } finally {
+            writer.dispose();
+        }
+    });
+}, 1000);
+```
+
+##### B. Thread Tracing with Frida Stalker
+Frida Stalker is a dynamic binary translation engine. It traces threads at the machine instruction level, allowing you to track execution flow, capture register states, and log executed branch instructions without causing significant performance overhead.
+
+```javascript
+// Thread tracing declaration
+function startStalker(threadId, targetModule, instructionMnemonic = null) {
+    Stalker.follow(threadId, {
+        transform: function (iterator) {
+            let ins;
+            while ((ins = iterator.next())) {
+                // Ensure the instruction falls within our target module boundary
+                if (ins.address.compare(targetModule.base) >= 0 && 
+                    ins.address.compare(targetModule.base.add(targetModule.size)) <= 0) {
+                    
+                    if (instructionMnemonic === null) {
+                        let insStr = ins.toString();
+                        let offset = ins.address.sub(targetModule.base);
+                        console.log(`[Stalker] Offset: ${offset} | Instruction: ${insStr}`);
+                    } else if (ins.mnemonic === instructionMnemonic) {
+                        // Hook specific instruction callbacks (e.g., call instructions)
+                        iterator.putCallout(function (ctx) {
+                            let parsedIns = Instruction.parse(ctx.pc);
+                            let insStr = parsedIns.toString();
+                            let offset = parsedIns.address.sub(targetModule.base);
+                            
+                            // Log dynamic register content
+                            if (insStr.includes("rax")) {
+                                console.log(`[Stalker Callout] Offset: ${offset} | Instruction: ${insStr} // rax = ${ctx.rax}`);
+                            } else if (insStr.includes("rcx")) {
+                                console.log(`[Stalker Callout] Offset: ${offset} | Instruction: ${insStr} // rcx = ${ctx.rcx}`);
+                            }
+                        });
+                    }
+                }
+                iterator.keep(); // Retain original instruction in execution stream
+            }
+        }
+    });
+}
+
+function stopStalker(threadId) {
+    Stalker.unfollow(threadId);
+    Stalker.flush();
+    console.log("[*] Stalker thread tracing stopped.");
+}
+
+// Hook library loading dynamically to trace JNI_OnLoad
+function waitForLibLoading(libraryName) {
+    let isLibLoaded = false;
+    let android_dlopen_ext = Module.findExportByName(null, "android_dlopen_ext");
+    
+    if (android_dlopen_ext === null) {
+        console.log("[-] android_dlopen_ext export not found.");
+        return;
+    }
+
+    Interceptor.attach(android_dlopen_ext, {
+        onEnter: function (args) {
+            let libraryPath = args[0].readUtf8String();
+            if (libraryPath && libraryPath.includes(libraryName)) {
+                console.log("[+] Loading target library: " + libraryPath);
+                isLibLoaded = true;
+            }
+        },
+        onLeave: function (retval) {
+            if (isLibLoaded) {
+                // Retrieve native JNI_OnLoad address and start tracing
+                const funcSym = "JNI_OnLoad";
+                const funcPtr = Module.findExportByName(libraryName, funcSym);
+                if (funcPtr) {
+                    let targetModule = Process.getModuleByName(libraryName);
+                    console.log("[+] Instrumenting " + funcSym + "() @ " + funcPtr);
+                    
+                    Interceptor.attach(funcPtr, {
+                        onEnter: function (args) {
+                            console.log("[+] JNI_OnLoad execution started. Spawning Stalker...");
+                            startStalker(this.threadId, targetModule, "call");
+                        },
+                        onLeave: function (retval) {
+                            stopStalker(this.threadId);
+                            console.log("[+] JNI_OnLoad execution completed.");
+                        }
+                    });
+                }
+                isLibLoaded = false;
+            }
+        }
+    });
+}
+
+// Start watching for native library
+setTimeout(function () {
+    Java.perform(function () {
+        waitForLibLoading("libnative-lib.so");
+    });
+}, 0);
+```
+
+##### C. Dynamic Binary Instrumentation with QBDI (Quarkslab DBI)
+QBDI is a modular, cross-platform and cross-architecture DBI framework. When integrated with Frida, it enables execution tracing, code coverage analysis, and custom instruction-level callbacks.
+
+###### 1. Android Environment Setup
+1. Download the Android development package from the [QBDI Releases page](https://github.com/QBDI/QBDI/releases) matching your target device architecture (e.g., ARM64).
+2. Extract the archive and locate `usr/local/lib/libQBDI.so`. Push it to the device:
+   ```bash
+   adb push usr/local/lib/libQBDI.so /data/local/tmp/
+   chmod 755 /data/local/tmp/libQBDI.so
+   ```
+3. Locate `usr/local/share/qbdi/frida-qbdi.js` inside the extracted files and place it in your local Frida project folder to enable JS imports.
+
+###### 2. Frida & QBDI Integration Script
+```javascript
+// Import QBDI bindings
+import { VM, InstPosition, VMAction } from "./frida-qbdi.js";
+
+function instrumentWithQBDI() {
+    // Initialize the QBDI Virtual Machine instance
+    let vm = new VM();
+    let state = vm.getGPRState();
+    
+    // Allocate virtual stack space for execution context
+    let stack = vm.allocateVirtualStack(state, 0x100000);
+
+    // Locate target native function (e.g., "Secret")
+    let funcPtr = Module.findExportByName(null, "Secret");
+    if (!funcPtr) {
+        funcPtr = DebugSymbol.fromName("Secret").address;
+    }
+    
+    // Tell QBDI to instrument instructions belonging to this function
+    vm.addInstrumentedModuleFromAddr(funcPtr);
+
+    // Callback registered to execute before every instruction (PREINST)
+    // This logs instruction addresses and disassembly of XOR instructions
+    let instructionCallback = vm.newInstCallback(function(vm, gpr, fpr, data) {
+        let inst = vm.getInstAnalysis();
+        
+        // Print disassembly if instruction contains "XOR"
+        if (inst.mnemonic.indexOf("XOR") !== -1) {
+            gpr.dump(); // Dump General Purpose Registers
+            console.log("[QBDI] 0x" + inst.address.toString(16) + " | " + inst.disassembly);
+        }
+        return VMAction.CONTINUE;
+    });
+    
+    // Register instructions callback
+    let callbackId = vm.addCodeCB(InstPosition.PREINST, instructionCallback);
+
+    // Allocate parameters in memory space
+    let argString = Memory.allocUtf8String("Hello world !");
+    
+    // Execute target function under QBDI simulation environment
+    console.log("[*] Running target function through QBDI VM...");
+    vm.call(funcPtr, [argString]);
+    console.log("[+] QBDI VM execution finished.");
+}
+```
+
 ---
 
 ## 🛡️ Diagnostics & Telemetry Validation
@@ -268,3 +496,23 @@ Which Frida Interceptor methods are used to inspect arguments before a native C/
 How is `frida-server` initialized in a background process with root privileges over an active ADB shell connection?  
 `su -c /data/local/tmp/frida-server &`  
 <!--ID: RunFridaServer-->
+
+---
+
+What memory protection modification must precede writing patches to native shared objects via `X86Writer` or `Arm64Writer`?  
+The memory region must be modified using `Memory.protect(address, size, "rwx")` to make the target instruction pages writable before patching.  
+<!--ID: MemoryProtectBeforeWrite-->
+
+---
+
+What is the role of Frida Stalker in dynamic instrumentation?  
+Stalker is a dynamic binary translation engine that traces execution at the machine instruction level on a per-thread basis, allowing fine-grained logging and callbacks.  
+<!--ID: FridaStalkerPurpose-->
+
+---
+
+What is the operational flow when using Quarkslab QBDI within a Frida script to instrument a specific function?  
+1. Instantiate `VM()`, load `getGPRState()`, and allocate stack memory via `allocateVirtualStack()`.  
+2. Identify function pointer and register it using `addInstrumentedModuleFromAddr()`.  
+3. Create instruction callback, register with `addCodeCB()`, and invoke execution via `vm.call()`.  
+<!--ID: QbdiInstrumentationFlow-->

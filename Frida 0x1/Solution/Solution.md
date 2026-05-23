@@ -1,3 +1,15 @@
+---
+title: Solution
+type: playbook
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
+
 ## Prerequisites
 
 - Basics of Reverse Engineering using jadx.
@@ -26,13 +38,13 @@ We will cover some of the fundamental Frida usage techniques for analyzing Andro
 
 To set up Frida, we need to install `frida-tools` on our system and run the `frida-server` on the device. You can install Frida using `pip`.
 
-```
+```javascript
 pip install frida-tools
 ```
 
 Next part is to copy frida server in the device.
 
-```
+```javascript
 https://github.com/frida/frida/releases
 ```
 
@@ -42,7 +54,7 @@ You should select the server based on your architecture. Since I'm using an emul
 
  If you don't know about your device's architecture, use the below adb command.
 
-```
+```bash
 adb shell getprop ro.product.cpu.abi
 ```
 
@@ -58,7 +70,7 @@ After downloading it, extract it and push it into a writable directory.
 
 `/data/local/tmp` typically has no problems, so I will push the server there.
 
-```
+```text
 adb push frida-server-16.1.4-android-x86 /data/local/tmp
 ```
 
@@ -66,7 +78,7 @@ adb push frida-server-16.1.4-android-x86 /data/local/tmp
 
 Now navigate into the `tmp` directory. To get a shell inside the device, you can use `adb shell`.
 
-```
+```text
 D:\Downlaods> adb shell
 generic_x86:/ # cd /data/local
 local.prop  local/
@@ -79,7 +91,7 @@ generic_x86:/data/local/tmp #
 
 Let's grant executable permission to the `frida-server` binary.
 
-```
+```text
 generic_x86:/data/local/tmp # chmod +x frida-server-16.1.4-android-x86
 ```
 
@@ -93,7 +105,7 @@ It's running fine. If you encounter any errors, I recommend trying a  Google sea
 
 If you want to retrieve a list of packages installed on your device, you can use the following command,
 
-```
+```text
  frida-ps -Uai
 ```
 
@@ -106,13 +118,13 @@ If you want to retrieve a list of packages installed on your device, you can use
 
 If you want to retrieve the package name of a specific application, you can use the `grep` command.
 
-```
+```text
 frida-ps -Uai | grep '<name_of_application>'
 ```
 
 For attaching frida with an application we require the application package name. So after getting the package name, we can attach frida like this,
 
-```
+```text
 frida -U -f <package_name>
 ```
 
@@ -120,7 +132,7 @@ Let's see an example.
 
 I will try to attach frida with the calculator application. The package name is `com.ad2001.calculator`.
 
-```
+```text
 frida -U -f com.ad2001.calculator
 ```
 
@@ -249,7 +261,7 @@ Let's try hooking the `get_random()` method this time. Let's write our frida scr
 
 First we need the package name, we already know that.
 
-```
+```javascript
 com.ad2001.frida0x1
 ```
 
@@ -294,7 +306,7 @@ Now, let's run the script to observe its behavior.
 
 First, let's attach the application with Frida.
 
-```
+```text
 PS C:\Users\ajind> frida -U -f com.ad2001.frida0x1
 ```
 
@@ -322,7 +334,7 @@ We need to inject the script at the same time as the application loads, allowing
 
 I saved my script as `script.js`. Now let's load this script using the `-l` option.
 
-```
+```text
 frida -U -f com.ad2001.frida0x1 -l .\script.js
 ```
 
@@ -358,7 +370,7 @@ I used the value 5. Now if we inject this code, the `get_random()` function will
 
 Let's try running the script.
 
-```
+```text
 frida -U -f com.ad2001.frida0x1 -l .\script.js
 ```
 
@@ -416,7 +428,7 @@ Java.perform(function() {
 
 Let's save and run this script.
 
-```
+```text
 frida -U -f com.ad2001.frida0x1 -l .\bypass.js
 ```
 
@@ -489,7 +501,7 @@ Java.perform(function() {
 
 Let's try running this script. We don't have to load this script at the beginning, as the check() function is only called when we click the button.
 
-```
+```text
 frida -U -f com.ad2001.frida0x1
 ```
 
@@ -526,3 +538,22 @@ Java.perform(function() {
 As we expected, we got the flag.
 
 These are the very fundamentals of hooking a method in Frida and dumping its arguments and return value. Frida is a very powerful tool, and we will explore some of its major features further throughout the series.
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'Solution' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
+<!--ID: SolutionCoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'Solution'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: SolutionFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: SolutionSecurityBestPractice-->
+

@@ -1,3 +1,15 @@
+---
+title: Solution
+type: playbook
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
+
 ## Prerequisites
 
 - Basics of Reverse Engineering using jadx.
@@ -88,7 +100,7 @@ Java.perform(function (){
 
 So let's start frida and inject this code.
 
-```
+```text
 frida -U -f com.ad2001.frida0x3
 ```
 
@@ -130,7 +142,7 @@ Java.perform(function () {
 
 Let's close our application and open again.
 
-```
+```text
 frida -U -f com.ad2001.frida0x3
 ```
 
@@ -147,3 +159,22 @@ Now let's click on our button. If the value of `code` is 256, then we will get t
 ![](Images/9.png)
 
 As expected, we got the flag.
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'Solution' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
+<!--ID: SolutionCoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'Solution'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: SolutionFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: SolutionSecurityBestPractice-->
+

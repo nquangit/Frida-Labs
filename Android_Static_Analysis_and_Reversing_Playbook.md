@@ -3,12 +3,16 @@ title: Android Static Analysis & Reversing Playbook
 type: playbook
 category: Reversing and Mobile Pwn
 tags:
-  - android
-  - static-analysis
-  - jadx
-  - apktool
-  - smali
-  - decompile
+- enterprise
+- reversing
+- android
+- static-analysis
+- jadx
+- apktool
+- smali
+- decompile
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
 ---
 
 # Android Static Analysis & Reversing Playbook
@@ -21,7 +25,7 @@ This playbook covers standard workflows, toolchains, smali modifications, and vu
 
 Android applications are written in Java or Kotlin, compiled into Dalvik Executable (**DEX**) bytecode, and packaged into an **APK** container (a zipped file structure).
 
-```
+```text
 [ Java/Kotlin Source ] ----( javac / kotlinc )----> [ Class Files ]
                                                            |
                                                            v (D8 / R8 Compiler)
@@ -185,7 +189,7 @@ tar -xf app_backup.tar
 
 High-performance calculations or security check features (like obfuscated cryptography or root checks) are often written in C/C++ and compiled into Native Shared Libraries (`.so` files) loaded via Java Native Interface (**JNI**).
 
-```
+```text
 [ classes.dex (Java) ] ----( System.loadLibrary("secure") )----> [ libsecure.so (C/C++) ]
                                                                         |
                                                                         +-- Java_com_package_Class_nativeMethod

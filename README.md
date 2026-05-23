@@ -1,3 +1,14 @@
+---
+title: Challenges Overview
+type: concept
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
 
 ![Frida-Labs](https://github.com/DERE-ad2001/Frida-labs/assets/67110398/e5794a19-1ee7-4820-81c7-fd362f78c842)
 
@@ -26,3 +37,22 @@ If you find this series useful please share :)
 
 - https://learnfrida.info/advanced_usage/
 - https://codeshare.frida.re/
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'README' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'README' to identify security gaps and simulate adversary behavior.  
+<!--ID: READMECoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'README'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: READMEFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'README'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: READMESecurityBestPractice-->
+

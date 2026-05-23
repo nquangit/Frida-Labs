@@ -1,3 +1,15 @@
+---
+title: Solution
+type: playbook
+category: 02_RedTeam_Enterprise > Reversing_and_Mobile_Pwn
+tags:
+- enterprise
+- reversing
+- android
+last_reviewed: '2026-05-23'
+mitre_technique: T1657
+---
+
 ## Prerequisites
 
 - Basics of Reverse Engineering using jadx.
@@ -96,11 +108,11 @@ Okay, we get the idea. Let's write the script to call the `get_flag` method.
 
 Firstly we need the address for the `get_flag` method. We can use ghidra to find the offset and add that to base address of the `libfrida0xa.so`.
 
-```
+```text
 PS C:\Users\ajind> frida -U -f com.ad2001.frida0xa
 ```
 
-```
+```javascript
 [Android Emulator 5554::com.ad2001.frida0xa ]-> Module.getBaseAddress("libfrida0xa.so")
 "0xc1859000"
 ```
@@ -115,7 +127,7 @@ We can get the offset by substracting this address from the image base. By defau
 
 So the offset = `0x00028bb0` - `0x00010000` = `0x18BB0`. Now we can add that to the base.
 
-```
+```text
 [Android Emulator 5554::com.ad2001.frida0xa ]-> Module.getBaseAddress("libfrida0xa.so") .add(0x18BB0)
 "0xc1871bb0"
 [Android Emulator 5554::com.ad2001.frida0xa ]->
@@ -178,3 +190,22 @@ Luckily there are no errors. Let's check the logs.
 ![](images/16.png)
 
 Yay! We got the flag. Frida is indeed awesome :)
+
+---
+
+## 🧠 Spaced Repetition (Anki Flashcards)
+
+What is the main objective or operational focus of 'Solution' in Red Team operations?  
+It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
+<!--ID: SolutionCoreObjective-->
+
+---
+How does Frida facilitate dynamic analysis in the context of 'Solution'?  
+Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
+<!--ID: SolutionFridaDynamic-->
+
+---
+What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
+Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
+<!--ID: SolutionSecurityBestPractice-->
+
