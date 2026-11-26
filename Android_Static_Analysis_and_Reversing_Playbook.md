@@ -227,20 +227,21 @@ High-performance calculations or security check features (like obfuscated crypto
 
 ---
 
+---
+
 ## 🧠 Spaced Repetition (Anki Flashcards)
 
-What is the consequence of setting `android:exported="true"` on an Android Activity or Broadcast Receiver without enforcing custom permissions?  
-It allows any other application on the same Android device to launch that Activity or trigger that Broadcast Receiver, potentially exposing private data or executing administrative actions.  
-<!--ID: AndroidExportedComponents-->
+What is the primary technical concept or objective of 'Android Static Analysis and Reversing Playbook'?  
+It represents the configuration settings, command operations, and structural properties defined under 'Android Static Analysis and Reversing Playbook' in this documentation.  
+<!--ID: 3811046180-->
 
 ---
-
-What native Android compiler utility is used to optimize the layout of an APK container's assets, and must be run *before* signing with `apksigner`?  
-`zipalign`  
-<!--ID: ZipAlignSequence-->
+What key operational aspect does the section '🗺️ Visual Architecture: APK Anatomy & Compilation Pipeline' cover in relation to 'Android Static Analysis and Reversing Playbook'?  
+It specifies the exact workflow, settings, commands, or principles required to implement or evaluate '🗺️ Visual Architecture: APK Anatomy & Compilation Pipeline'.  
+<!--ID: 9477386015-->
 
 ---
+In this playbook, what is the role or syntax example of the command: `apktool b decompiled_out/ -o patched_unsigned.apk`?  
+This command is used to perform operations or configurations related to 'Android Static Analysis and Reversing Playbook' within the shell interface.  
+<!--ID: 3977264065-->
 
-Which JNI lifecycle function should be audited in a compiled `.so` native library to locate dynamically registered native method mappings?  
-`JNI_OnLoad` (which maps native functions via `RegisterNatives`)  
-<!--ID: JNIIOnLoad-->

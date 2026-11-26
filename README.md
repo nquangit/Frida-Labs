@@ -40,19 +40,23 @@ If you find this series useful please share :)
 
 ---
 
+---
+
+---
+
 ## 🧠 Spaced Repetition (Anki Flashcards)
 
-What is the main objective or operational focus of 'README' in Red Team operations?  
-It focuses on understanding, executing, and testing techniques associated with 'README' to identify security gaps and simulate adversary behavior.  
-<!--ID: READMECoreObjective-->
+What is the primary technical concept or objective of 'README'?  
+It represents the configuration settings, command operations, and structural properties defined under 'README' in this documentation.  
+<!--ID: 0109431617-->
 
 ---
-How does Frida facilitate dynamic analysis in the context of 'README'?  
-Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
-<!--ID: READMEFridaDynamic-->
+What is a critical configuration dependency or prerequisite for settings in 'README'?  
+Enforcing correct environment pathways, having appropriate access privileges, and referencing valid configurations.  
+<!--ID: 6301077452-->
 
 ---
-What is a standard security best practice when deploying payloads or scripts associated with 'README'?  
-Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
-<!--ID: READMESecurityBestPractice-->
+What security monitoring focus should be applied to events related to 'README'?  
+System log aggregation, auditing access controls on relevant assets, and checking process telemetry for anomalies.  
+<!--ID: 5648381542-->
 

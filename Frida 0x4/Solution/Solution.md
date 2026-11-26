@@ -110,19 +110,23 @@ Yeyy.. We got the flag.
 
 ---
 
+---
+
+---
+
 ## 🧠 Spaced Repetition (Anki Flashcards)
 
-What is the main objective or operational focus of 'Solution' in Red Team operations?  
-It focuses on understanding, executing, and testing techniques associated with 'Solution' to identify security gaps and simulate adversary behavior.  
-<!--ID: SolutionCoreObjective-->
+What is the primary technical concept or objective of 'Solution'?  
+It represents the configuration settings, command operations, and structural properties defined under 'Solution' in this documentation.  
+<!--ID: 5347084104-->
 
 ---
-How does Frida facilitate dynamic analysis in the context of 'Solution'?  
-Frida injects a JavaScript engine into the target process, enabling runtime hooks on APIs, functions, and system calls.  
-<!--ID: SolutionFridaDynamic-->
+What key operational aspect does the section 'Prerequisites' cover in relation to 'Solution'?  
+It specifies the exact workflow, settings, commands, or principles required to implement or evaluate 'Prerequisites'.  
+<!--ID: 1381767451-->
 
 ---
-What is a standard security best practice when deploying payloads or scripts associated with 'Solution'?  
-Ensuring all execution channels are secured, obfuscating payload signatures to bypass static AV filters, and monitoring runtime behavior for anomalies.  
-<!--ID: SolutionSecurityBestPractice-->
+What technical configurations or details are analyzed under the 'Challenge 0x4' section?  
+It provides the detailed syntax, configurations, or audit parameters required to manage or verify 'Challenge 0x4'.  
+<!--ID: 4368151760-->
 

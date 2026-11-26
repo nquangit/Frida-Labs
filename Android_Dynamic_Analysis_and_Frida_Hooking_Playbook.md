@@ -479,40 +479,21 @@ frida -U -f com.target.app -l hook.js
 
 ---
 
+---
+
 ## 🧠 Spaced Repetition (Anki Flashcards)
 
-What is the operational difference between `Java.use()` and `Java.choose()` in a Frida script?  
-`Java.use()` accesses the class definition to rewrite methods (`.implementation`) or instantiate new objects (`.$new()`). `Java.choose()` queries the live memory heap to locate and interact with already running instances of a class.  
-<!--ID: JavaUseVsChoose-->
+What is the primary technical concept or objective of 'Android Dynamic Analysis and Frida Hooking Playbook'?  
+It represents the configuration settings, command operations, and structural properties defined under 'Android Dynamic Analysis and Frida Hooking Playbook' in this documentation.  
+<!--ID: 9576210832-->
 
 ---
-
-Which Frida Interceptor methods are used to inspect arguments before a native C/C++ function runs, and inspect its results upon completion?  
-`onEnter` (for parameter arrays `args`) and `onLeave` (for the return pointer `retval`).  
-<!--ID: FridaNativeCallbacks-->
-
----
-
-How is `frida-server` initialized in a background process with root privileges over an active ADB shell connection?  
-`su -c /data/local/tmp/frida-server &`  
-<!--ID: RunFridaServer-->
+What key operational aspect does the section '🗺️ Visual Architecture: Frida Hooking Pipeline' cover in relation to 'Android Dynamic Analysis and Frida Hooking Playbook'?  
+It specifies the exact workflow, settings, commands, or principles required to implement or evaluate '🗺️ Visual Architecture: Frida Hooking Pipeline'.  
+<!--ID: 5786303316-->
 
 ---
+In this playbook, what is the role or syntax example of the command: `adb shell getprop ro.product.cpu.abi`?  
+This command is used to perform operations or configurations related to 'Android Dynamic Analysis and Frida Hooking Playbook' within the shell interface.  
+<!--ID: 7184086126-->
 
-What memory protection modification must precede writing patches to native shared objects via `X86Writer` or `Arm64Writer`?  
-The memory region must be modified using `Memory.protect(address, size, "rwx")` to make the target instruction pages writable before patching.  
-<!--ID: MemoryProtectBeforeWrite-->
-
----
-
-What is the role of Frida Stalker in dynamic instrumentation?  
-Stalker is a dynamic binary translation engine that traces execution at the machine instruction level on a per-thread basis, allowing fine-grained logging and callbacks.  
-<!--ID: FridaStalkerPurpose-->
-
----
-
-What is the operational flow when using Quarkslab QBDI within a Frida script to instrument a specific function?  
-1. Instantiate `VM()`, load `getGPRState()`, and allocate stack memory via `allocateVirtualStack()`.  
-2. Identify function pointer and register it using `addInstrumentedModuleFromAddr()`.  
-3. Create instruction callback, register with `addCodeCB()`, and invoke execution via `vm.call()`.  
-<!--ID: QbdiInstrumentationFlow-->
